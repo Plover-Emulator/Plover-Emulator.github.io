@@ -19,7 +19,7 @@ window.PLOVER = {
     date: "December 19, 2026, 3:00 PM Central",
     launchAt: "2026-12-19T15:00:00-06:00", // drives the live countdown (US Central, UTC-6 in December)
     apkUrl: null,     // direct link to the APK or the GitHub release page
-    minAndroid: null, // e.g. "Android 8.0+"
+    minAndroid: "Android 11 or newer",
     size: null        // e.g. "12 MB"
   },
 
