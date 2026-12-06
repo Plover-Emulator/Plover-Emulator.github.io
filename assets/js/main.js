@@ -237,8 +237,11 @@
     var fromUA = function () {
       var ua = navigator.userAgent || "", m = /Android[ \/](\d+)/.exec(ua);
       if (m) { verdict(parseInt(m[1], 10)); return; }
-      if (/Mobile|Tablet/i.test(ua) && !/Windows|Macintosh|X11|CrOS|iPhone|iPad|iPod/i.test(ua)) say("Your browser does not share its Android version.");
-      else say("You're not on an Android device. Open this page on your phone to check.");
+      if (/Mobile|Tablet/i.test(ua) && !/Windows|Macintosh|X11|CrOS|iPhone|iPad|iPod/i.test(ua)) {
+        say("Your browser does not share its Android version.");
+        var note = document.createElement("small"); note.style.cssText = "display:block;margin-top:6px;font-weight:500;opacity:.8;word-break:break-word";
+        note.textContent = "Browser says: " + ua.slice(0, 140); dev.appendChild(note);
+      } else say("You're not on an Android device. Open this page on your phone to check.");
     };
     var uad = navigator.userAgentData;
     if (!need) say("Not available until requirements are announced");
@@ -247,7 +250,7 @@
         if (uad.platform !== "Android") { say("You're not on an Android device. Open this page on your phone to check."); return; }
         var major = parseInt(v.platformVersion, 10);
         if (major) verdict(major); else say("Your browser did not report the Android version.");
-      }, fromUA);
+      }, function () { say("Your browser did not report the Android version."); });
     } else fromUA();
   }
 
