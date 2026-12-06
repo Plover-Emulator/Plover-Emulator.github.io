@@ -16,7 +16,8 @@ window.PLOVER = {
   // Fill in once a real build exists. While apkUrl is null the Download button stays disabled.
   release: {
     version: null,    // e.g. "0.1.0"
-    date: null,       // e.g. "2026-01-31"
+    date: "December 19, 2026, 3:00 PM Central",
+    launchAt: "2026-12-19T15:00:00-06:00", // drives the live countdown (US Central, UTC-6 in December)
     apkUrl: null,     // direct link to the APK or the GitHub release page
     minAndroid: null, // e.g. "Android 8.0+"
     size: null        // e.g. "12 MB"

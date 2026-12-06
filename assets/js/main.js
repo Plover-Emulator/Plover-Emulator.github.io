@@ -122,13 +122,48 @@
   }
   queue();
 
-  // tap the bird
-  var mark = document.getElementById("hero-mark");
-  if (mark) mark.addEventListener("click", function () {
-    mark.classList.remove("peck"); void mark.offsetWidth; mark.classList.add("peck");
-  });
-  if (mark) mark.addEventListener("animationend", function (e) { if (e.animationName === "peck") mark.classList.remove("peck"); });
 
+  /* ---------- Launch countdown ---------- */
+  var launchAt = cfg.release && cfg.release.launchAt ? new Date(cfg.release.launchAt) : null;
+  var cds = document.querySelectorAll("[data-countdown]");
+  if (launchAt && !isNaN(launchAt) && cds.length) {
+    var fmt = function (tz) {
+      var o = { month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" };
+      if (tz) o.timeZone = tz;
+      try { return new Intl.DateTimeFormat("en-US", o).format(launchAt); } catch (e) { return launchAt.toString(); }
+    };
+    var central = fmt("America/Chicago"), local = fmt();
+    var tzName = ""; try { tzName = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    var pad = function (n) { return n < 10 ? "0" + n : String(n); };
+    var live = true;
+    var render = function () {
+      var ms = launchAt.getTime() - Date.now();
+      cds.forEach(function (box) {
+        box.hidden = false;
+        box.querySelector("[data-cd-title]").textContent = ms > 0 ? "Launching " + central : "Launch time";
+        var loc = box.querySelector("[data-cd-local]");
+        loc.textContent = ms > 0 && local !== central && tzName !== "America/Chicago" ? "That is " + local + " for you" : "";
+        var grid = box.querySelector("[data-cd-grid]"), done = box.querySelector("[data-cd-done]");
+        if (ms <= 0) {
+          grid.hidden = true; done.hidden = false;
+          done.textContent = cfg.release.apkUrl ? "Plover is here. Download it above." : "It's launch time. The download link is being added.";
+          return;
+        }
+        var t = Math.floor(ms / 1000);
+        var vals = { d: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 };
+        Object.keys(vals).forEach(function (k) {
+          var el = box.querySelector('[data-cd="' + k + '"]'), txt = k === "d" ? String(vals[k]) : pad(vals[k]);
+          if (el.textContent !== txt) { el.textContent = txt; if (k === "s" && !reduce) { el.classList.remove("tk"); void el.offsetWidth; el.classList.add("tk"); } }
+        });
+      });
+      document.querySelectorAll("[data-release-note]").forEach(function (n) { n.textContent = ms > 0 ? "Not released yet. Launching " + central + "." : n.textContent; });
+      document.querySelectorAll("[data-release-title]").forEach(function (n) { if (ms > 0) n.textContent = "Coming soon."; });
+      document.querySelectorAll("[data-release-lede]").forEach(function (n) { if (ms > 0) n.textContent = "Plover launches " + central + ". The download button below turns on once the release link is live."; });
+      if (ms <= 0) live = false;
+    };
+    render();
+    var timer = setInterval(function () { render(); if (!live) clearInterval(timer); }, 1000);
+  }
 
   /* ---------- Announcements renderer ---------- */
   var annMount = document.getElementById("announcement-entries");
