@@ -230,16 +230,25 @@
   if (dev) {
     var need = parseInt(((cfg.release && cfg.release.minAndroid) || "").replace(/^\D*/, ""), 10);
     var say = function (t) { dev.textContent = t; };
+    var verdict = function (major) {
+      say("Your browser reports Android " + major + (major >= need ? ". That meets the requirement." : ". Plover needs Android " + need + " or newer."));
+    };
+    // Browsers without client hints (Firefox, Samsung Internet and others) put the real version in the user agent.
+    var fromUA = function () {
+      var ua = navigator.userAgent || "", m = /Android[ \/](\d+)/.exec(ua);
+      if (m) { verdict(parseInt(m[1], 10)); return; }
+      if (/Mobile|Tablet/i.test(ua) && !/Windows|Macintosh|X11|CrOS|iPhone|iPad|iPod/i.test(ua)) say("Your browser does not share its Android version.");
+      else say("You're not on an Android device. Open this page on your phone to check.");
+    };
     var uad = navigator.userAgentData;
     if (!need) say("Not available until requirements are announced");
     else if (uad && uad.getHighEntropyValues) {
       uad.getHighEntropyValues(["platformVersion"]).then(function (v) {
         if (uad.platform !== "Android") { say("You're not on an Android device. Open this page on your phone to check."); return; }
         var major = parseInt(v.platformVersion, 10);
-        if (!major) say("Your browser did not report the Android version.");
-        else say("Your browser reports Android " + major + (major >= need ? ". That meets the requirement." : ". Plover needs Android " + need + " or newer."));
-      }, function () { say("Could not detect your Android version."); });
-    } else say("Your browser does not share its Android version.");
+        if (major) verdict(major); else say("Your browser did not report the Android version.");
+      }, fromUA);
+    } else fromUA();
   }
 
   /* ---------- Announcements renderer ---------- */
