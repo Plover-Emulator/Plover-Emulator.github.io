@@ -129,6 +129,58 @@
   });
   if (mark) mark.addEventListener("animationend", function (e) { if (e.animationName === "peck") mark.classList.remove("peck"); });
 
+
+  /* ---------- Announcements renderer ---------- */
+  var annMount = document.getElementById("announcement-entries");
+  if (annMount) {
+    var posts = Array.isArray(cfg.announcements) ? cfg.announcements : [];
+    if (posts.length) {
+      var annEmpty = document.getElementById("announcements-empty"); if (annEmpty) annEmpty.hidden = true;
+      posts.forEach(function (a) {
+        var art = document.createElement("article"); art.className = "ann";
+        if (a.date) { var t = document.createElement("time"); t.textContent = a.date; t.setAttribute("datetime", a.date); art.appendChild(t); }
+        var h = document.createElement("h2"); h.textContent = a.title || ""; art.appendChild(h);
+        String(a.body || "").split(/\n\s*\n/).forEach(function (para) {
+          if (!para.trim()) return; var p = document.createElement("p"); p.textContent = para.trim(); art.appendChild(p);
+        });
+        annMount.appendChild(art);
+      });
+    }
+  }
+
+  /* ---------- Feature request form ---------- */
+  var form = document.getElementById("request-form");
+  if (form) {
+    var status = document.getElementById("req-status");
+    var setStatus = function (msg, kind) { status.textContent = msg; status.className = "form-status" + (kind ? " " + kind : ""); };
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (form.elements.website.value) return; // honeypot
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      var d = {
+        title: form.elements.title.value.trim(), details: form.elements.details.value.trim(),
+        why: form.elements.why.value.trim(), setup: form.elements.setup.value.trim(), email: form.elements.email.value.trim()
+      };
+      var endpoint = cfg.forms && cfg.forms.endpoint;
+      var mailto = (cfg.links.contact || "").replace(/^mailto:/, "");
+      var lines = ["Feature request: " + d.title, "", d.details];
+      if (d.why) lines.push("", "Why it would help:", d.why);
+      if (d.setup) lines.push("", "Game / device: " + d.setup);
+      if (d.email) lines.push("", "Reply to: " + d.email);
+      var openMail = function () {
+        if (!mailto) { setStatus("No contact email is set up yet, so the request could not be sent.", "err"); return; }
+        setStatus("Opening your email app. Press send there to finish.", "ok");
+        window.location.href = "mailto:" + mailto + "?subject=" + encodeURIComponent("Plover feature request: " + d.title) + "&body=" + encodeURIComponent(lines.join("\n"));
+      };
+      if (!endpoint) { openMail(); return; }
+      var btn = form.querySelector("button[type=submit]"); btn.disabled = true; setStatus("Sending...", "");
+      fetch(endpoint, { method: "POST", headers: { "Accept": "application/json", "Content-Type": "application/json" }, body: JSON.stringify(d) })
+        .then(function (r) { if (!r.ok) throw new Error("bad status"); setStatus("Thanks. Your request was sent.", "ok"); form.reset(); })
+        .catch(function () { setStatus("That did not go through. Opening your email app instead.", "err"); openMail(); })
+        .then(function () { btn.disabled = false; });
+    });
+  }
+
   /* ---------- Changelog renderer ---------- */
   var mount = document.getElementById("changelog-entries");
   if (mount) {

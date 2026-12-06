@@ -8,11 +8,9 @@
 window.PLOVER = {
   links: {
     github: "https://github.com/Plover-Emulator", // organization page
-    issues: null,          // bug reports,   e.g. ".../issues/new?template=bug_report.md"
-    featureRequests: null, // feature requests
-    discussions: null,     // community discussions
-    announcements: null,   // project announcements
-    contact: null          // e.g. "mailto:hello@example.com"
+    issues: "https://github.com/Plover-Emulator/Plover/issues",
+    discussions: "https://github.com/Plover-Emulator/Plover/discussions",
+    contact: "mailto:ploveremu@tutamail.com"
   },
 
   // Fill in once a real build exists. While apkUrl is null the Download button stays disabled.
@@ -28,5 +26,14 @@ window.PLOVER = {
   // Entry shape:
   // { version: "0.1.0", date: "2026-01-31",
   //   added: ["..."], improved: ["..."], fixed: ["..."], known: ["..."] }
-  changelog: []
+  changelog: [],
+
+  // Posts for the Announcements page, newest first. Leave empty until you have real news.
+  // Entry shape: { title: "Hello, Plover", date: "2026-12-10", body: "First paragraph.\n\nSecond paragraph." }
+  announcements: [],
+
+  // Feature request form. With endpoint = null, "Send" opens the visitor's email app
+  // (addressed to links.contact), which needs no setup. To send straight from the page,
+  // create a form at a service such as Formspree and paste its endpoint URL here.
+  forms: { endpoint: null }
 };
