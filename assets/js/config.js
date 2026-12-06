@@ -36,5 +36,10 @@ window.PLOVER = {
   // Feature request form. With endpoint = null, "Send" opens the visitor's email app
   // (addressed to links.contact), which needs no setup. To send straight from the page,
   // create a form at a service such as Formspree and paste its endpoint URL here.
-  forms: { endpoint: null }
+  forms: { endpoint: null },
+
+  // Text shown by the game checker when a game is detected as RPG Maker XP.
+  gameChecker: {
+    passMessage: "This is an RPG Maker XP game. It will work with Plover."
+  }
 };

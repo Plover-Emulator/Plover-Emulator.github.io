@@ -144,6 +144,7 @@
         var loc = box.querySelector("[data-cd-local]");
         loc.textContent = ms > 0 && local !== central && tzName !== "America/Chicago" ? "That is " + local + " for you" : "";
         var grid = box.querySelector("[data-cd-grid]"), done = box.querySelector("[data-cd-done]");
+        box.querySelectorAll("[data-cal]").forEach(function (b) { b.hidden = ms <= 0; });
         if (ms <= 0) {
           grid.hidden = true; done.hidden = false;
           done.textContent = cfg.release.apkUrl ? "Plover is here. Download it above." : "It's launch time. The download link is being added.";
@@ -163,6 +164,82 @@
     };
     render();
     var timer = setInterval(function () { render(); if (!live) clearInterval(timer); }, 1000);
+  }
+
+
+  /* ---------- Theme toggle ---------- */
+  var themeBtn = document.querySelector(".theme-toggle");
+  if (themeBtn) {
+    var rootEl = document.documentElement;
+    var isDark = function () { return rootEl.getAttribute("data-theme") === "dark"; };
+    var paint = function () {
+      var d = isDark();
+      themeBtn.setAttribute("aria-pressed", String(d));
+      themeBtn.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode");
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", d ? "#0C1325" : "#F7F4E9");
+    };
+    paint();
+    themeBtn.addEventListener("click", function () {
+      var next = isDark() ? "light" : "dark";
+      rootEl.setAttribute("data-theme", next);
+      try { localStorage.setItem("plover-theme", next); } catch (e) {}
+      paint();
+    });
+  }
+
+
+  /* ---------- Add to calendar ---------- */
+  if (launchAt && !isNaN(launchAt)) {
+    var stamp = function (d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
+    var endAt = new Date(launchAt.getTime() + 30 * 60000);
+    var pageUrl = location.href.split("#")[0].replace(/(check|docs|changelog|announcements|requests|privacy)\/(index\.html)?$/, "").replace(/index\.html$/, "");
+    var desc = "Plover, an Android player for RPG Maker XP games, launches today. " + pageUrl;
+    var icsText = function (t) { return String(t).replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\;").replace(/\n/g, "\\n"); };
+    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Plover//Launch//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+      "UID:plover-launch-" + stamp(launchAt) + "@plover", "DTSTAMP:" + stamp(new Date()), "DTSTART:" + stamp(launchAt), "DTEND:" + stamp(endAt),
+      "SUMMARY:Plover launch", "DESCRIPTION:" + icsText(desc), "URL:" + pageUrl,
+      "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", "DESCRIPTION:Plover launches in 15 minutes", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n") + "\r\n";
+    var gUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Plover launch") +
+      "&dates=" + stamp(launchAt) + "/" + stamp(endAt) + "&details=" + encodeURIComponent(desc);
+    document.querySelectorAll('[data-cal="google"]').forEach(function (a) { a.setAttribute("href", gUrl); });
+    document.querySelectorAll('[data-cal="ics"]').forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        var url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = "plover-launch.ics"; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      });
+    });
+  }
+
+  /* ---------- Share ---------- */
+  document.querySelectorAll("[data-share]").forEach(function (btn) {
+    var label = btn.textContent;
+    btn.addEventListener("click", function () {
+      var data = { title: "Plover", text: "Plover: an Android player for RPG Maker XP games.", url: location.origin + location.pathname.replace(/(check|docs|changelog|announcements|requests|privacy)\/(index\.html)?$/, "").replace(/index\.html$/, "") };
+      var flash = function (t) { btn.textContent = t; setTimeout(function () { btn.textContent = label; }, 2000); };
+      if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(data.url).then(function () { flash("Link copied"); }, function () { flash("Copy failed"); });
+      else flash("Copy the address bar link");
+    });
+  });
+
+  /* ---------- Device check (Android version) ---------- */
+  var dev = document.querySelector("[data-device]");
+  if (dev) {
+    var need = parseInt(((cfg.release && cfg.release.minAndroid) || "").replace(/^\D*/, ""), 10);
+    var say = function (t) { dev.textContent = t; };
+    var uad = navigator.userAgentData;
+    if (!need) say("Not available until requirements are announced");
+    else if (uad && uad.getHighEntropyValues) {
+      uad.getHighEntropyValues(["platformVersion"]).then(function (v) {
+        if (uad.platform !== "Android") { say("You're not on an Android device. Open this page on your phone to check."); return; }
+        var major = parseInt(v.platformVersion, 10);
+        if (!major) say("Your browser did not report the Android version.");
+        else say("Your browser reports Android " + major + (major >= need ? ". That meets the requirement." : ". Plover needs Android " + need + " or newer."));
+      }, function () { say("Could not detect your Android version."); });
+    } else say("Your browser does not share its Android version.");
   }
 
   /* ---------- Announcements renderer ---------- */

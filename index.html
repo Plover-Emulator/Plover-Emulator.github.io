@@ -12,19 +12,19 @@
 <meta property="og:description" content="Plover is an Android game player in development, built to bring RPG Maker games to your phone, starting with RPG Maker XP.">
 <meta name="twitter:card" content="summary_large_image">
 <!-- When the site has its final URL, add absolute og:image / twitter:image tags pointing at assets/img/og-image.png (1200x630) and a canonical link. -->
+<script>try{var t=localStorage.getItem("plover-theme");if(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/fraunces-soft.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=20261206">
+<link rel="stylesheet" href="assets/css/style.css?v=20261207">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Plover home"><img src="assets/img/plover-lockup.png" width="87" height="36" alt="Plover"></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <a class="brand" href="index.html" aria-label="Plover home"><img class="logo-light" src="assets/img/plover-lockup.png" width="87" height="36" alt="Plover"><img class="logo-dark" src="assets/img/plover-lockup-dark.png" width="87" height="36" alt="Plover"></a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
         <li><a href="index.html#features">Features</a></li>
@@ -35,6 +35,10 @@
         <li><a class="nav-cta" href="index.html#download">Download</a></li>
       </ul>
     </nav>
+    <div class="header-tools">
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.7 8.7 0 0 1 9.4 3.5a.7.7 0 0 0-.9-.9A9.8 9.8 0 1 0 21.4 15.5a.7.7 0 0 0-.9-.9Z"/></svg></button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    </div>
   </div>
 </header>
 <main id="main">
@@ -59,6 +63,11 @@
           <div><b data-cd="s">--</b><span>sec</span></div>
         </div>
         <p class="cd-done" data-cd-done hidden></p>
+        <div class="cd-actions" data-cd-actions>
+          <button class="btn btn-sm" type="button" data-cal="ics">Add to calendar</button>
+          <a class="btn btn-sm" href="#" data-cal="google" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+          <button class="btn btn-sm" type="button" data-share>Share</button>
+        </div>
       </div>
       <p class="hero-note"><span class="chip" data-status="in-development" data-release-status>In development</span><span data-release-note>No public release yet. Details below.</span></p>
     </div>
@@ -218,6 +227,7 @@
       <li class="step reveal"><h3>Set up controls</h3><p>Choose touch controls or a connected controller.</p></li>
       <li class="step reveal"><h3>Start playing</h3><p>Pick it from your library and jump in.</p></li>
     </ol>
+    <div class="btn-row" style="margin-top:28px"><a class="btn btn-lime" href="check/index.html">Check if your game works</a></div>
     <p class="fine">Step-by-step guides will live in the <a href="docs/index.html">documentation</a>.</p>
   </div>
 </section>
@@ -249,6 +259,7 @@
         <div><dt>Version</dt><dd data-release="version">Not announced yet</dd></div>
         <div><dt>Release date</dt><dd data-release="date">Not announced yet</dd></div>
         <div><dt>Requirements</dt><dd data-release="minAndroid">Not announced yet</dd></div>
+        <div><dt>Your device</dt><dd data-device>Not checked</dd></div>
       </dl>
       <div>
         <a class="btn btn-lime" aria-disabled="true" tabindex="-1" data-download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14"/></svg> Download Plover</a>
@@ -295,12 +306,14 @@
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
-        <img src="assets/img/plover-lockup.png" width="126" height="52" alt="Plover" loading="lazy">
+        <img class="logo-light" src="assets/img/plover-lockup.png" width="126" height="52" alt="Plover" loading="lazy"><img class="logo-dark" src="assets/img/plover-lockup-dark.png" width="126" height="52" alt="" loading="lazy">
         <p>An Android player for RPG Maker games, starting with RPG Maker XP. Independent, in development, and made with care.</p>
+        <button class="btn btn-sm" type="button" data-share>Share Plover</button>
       </div>
       <div class="foot-col"><h4>Explore</h4><ul>
         <li><a href="index.html#features">Features</a></li>
         <li><a href="index.html#compatibility">Compatibility</a></li>
+        <li><a href="check/index.html">Check my game</a></li>
         <li><a href="index.html#download">Download</a></li></ul></div>
       <div class="foot-col"><h4>Project</h4><ul>
         <li><a href="docs/index.html">Documentation</a></li>
@@ -315,7 +328,7 @@
     <p class="legal">Plover is an independent project and is not affiliated with or endorsed by Enterbrain, Kadokawa or the makers of RPG Maker. RPG Maker is a trademark of its respective owners.</p>
   </div>
 </footer>
-<script src="assets/js/config.js?v=20261206"></script>
-<script src="assets/js/main.js?v=20261206"></script>
+<script src="assets/js/config.js?v=20261207"></script>
+<script src="assets/js/main.js?v=20261207"></script>
 </body>
 </html>
